@@ -12,6 +12,42 @@ This project is built as a solution to the [roadmap.sh Task Tracker project](htt
 - Store tasks in a JSON file that is created automatically if missing
 - No external dependencies: only the standard library
 
+## Installation
+
+Requirements: Python 3.9+ and [uv](https://docs.astral.sh/uv/).
+
+```bash
+git clone <repository-url>
+cd task_tracker_cli
+uv tool install .
+task-cli --help
+```
+
+`uv tool install` installs `task-cli` in its own isolated environment and puts it on your `PATH`, so you can run it from any directory. Tasks are saved in the JSON file in the directory where you run the command, not in the project folder.
+
+If you use `pipx` instead of `uv`, run `pipx install .` from the project folder.
+
+### Update or remove
+
+```bash
+# After pulling new changes
+uv tool install --reinstall .
+
+# Uninstall
+uv tool uninstall task-tracker-cli
+```
+
+### Development setup
+
+For working on the code, install in editable mode so changes take effect without reinstalling:
+
+```bash
+uv venv
+uv pip install -e .
+```
+
+Note: `uv tool install` and `uv pip install -e .` are separate installs. The first is for using the CLI; the second is for development. The `.venv/` folder is not tracked by git, so each machine needs its own install.
+
 ## Usage
 
 ```bash
