@@ -64,34 +64,60 @@ def handle_list(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="task-cli")
-    subparsers = parser.add_subparsers(dest="command", required=True)
+    parser = argparse.ArgumentParser(
+        prog="task-cli",
+        description="Track tasks from the command line. Tasks are stored in tasks.json in the current directory.",
+        epilog=(
+            "examples:\n"
+            '  task-cli add "Buy groceries"\n'
+            '  task-cli update 1 "Buy groceries and cook dinner"\n'
+            "  task-cli mark-in-progress 1\n"
+            "  task-cli mark-done 1\n"
+            "  task-cli list\n"
+            "  task-cli list done\n"
+            "  task-cli delete 1\n"
+            "\n"
+            "Run 'task-cli <command> -h' for help on a command."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    subparsers = parser.add_subparsers(
+        dest="command", required=True, metavar="<command>"
+    )
 
-    add = subparsers.add_parser("add", help="Add a task")
-    add.add_argument("description")
+    add = subparsers.add_parser("add", help='Add a task: add "<description>"')
+    add.add_argument("description", help="what needs to be done (use quotes)")
     add.set_defaults(func=handle_add)
 
-    update = subparsers.add_parser("update", help="Update a task description")
-    update.add_argument("id", type=int)
-    update.add_argument("description")
+    update = subparsers.add_parser(
+        "update", help='Update a task description: update <id> "<description>"'
+    )
+    update.add_argument("id", type=int, help="id of the task")
+    update.add_argument("description", help="new description (use quotes)")
     update.set_defaults(func=handle_update)
 
-    delete = subparsers.add_parser("delete", help="Delete a task")
-    delete.add_argument("id", type=int)
+    delete = subparsers.add_parser("delete", help="Delete a task: delete <id>")
+    delete.add_argument("id", type=int, help="id of the task")
     delete.set_defaults(func=handle_delete)
 
     in_progress = subparsers.add_parser(
-        "mark-in-progress", help="Mark a task as in-progress"
+        "mark-in-progress", help="Mark a task as in-progress: mark-in-progress <id>"
     )
-    in_progress.add_argument("id", type=int)
+    in_progress.add_argument("id", type=int, help="id of the task")
     in_progress.set_defaults(func=handle_mark_in_progress)
 
-    done = subparsers.add_parser("mark-done", help="Mark a task as done")
-    done.add_argument("id", type=int)
+    done = subparsers.add_parser(
+        "mark-done", help="Mark a task as done: mark-done <id>"
+    )
+    done.add_argument("id", type=int, help="id of the task")
     done.set_defaults(func=handle_mark_done)
 
-    list_ = subparsers.add_parser("list", help="List tasks")
-    list_.add_argument("status", nargs="?", choices=STATUSES)
+    list_ = subparsers.add_parser(
+        "list", help="List tasks, optionally filtered: list [todo|in-progress|done]"
+    )
+    list_.add_argument(
+        "status", nargs="?", choices=STATUSES, help="only show tasks with this status"
+    )
     list_.set_defaults(func=handle_list)
 
     return parser
