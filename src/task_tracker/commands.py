@@ -9,8 +9,25 @@ def _now() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
+MIN_DESCRIPTION_LENGTH = 3
+
+
+def _validate_description(description: str) -> str:
+    """Return the description without surrounding spaces.
+
+    Raises ValueError if it has fewer than MIN_DESCRIPTION_LENGTH characters.
+    """
+    cleaned = description.strip()
+    if len(cleaned) < MIN_DESCRIPTION_LENGTH:
+        raise ValueError(
+            f"description must have at least {MIN_DESCRIPTION_LENGTH} characters"
+        )
+    return cleaned
+
+
 def add_task(tasks: list[dict], description: str) -> dict:
-    """Append a new task with the next free id and return it."""
+    """Append a new task with the next free id and return it. Raises ValueError on an empty description."""
+    description = _validate_description(description)
     next_id = max((task["id"] for task in tasks), default=0) + 1
     now = _now()
     task = {
@@ -25,7 +42,12 @@ def add_task(tasks: list[dict], description: str) -> dict:
 
 
 def update_task(tasks: list[dict], task_id: int, **changes) -> dict | None:
-    """Apply the given field changes to a task and refresh updatedAt. Returns None if it does not exist."""
+    """Apply the given field changes to a task and refresh updatedAt.
+
+    Returns None if the task does not exist. Raises ValueError on an empty description.
+    """
+    if "description" in changes:
+        changes["description"] = _validate_description(changes["description"])
     for task in tasks:
         if task["id"] == task_id:
             task.update(changes)

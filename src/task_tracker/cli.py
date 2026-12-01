@@ -22,7 +22,11 @@ def _set_status(task_id: int, status: str) -> int:
 
 def handle_add(args) -> int:
     tasks = storage.load_tasks()
-    task = commands.add_task(tasks, args.description)
+    try:
+        task = commands.add_task(tasks, args.description)
+    except ValueError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
     storage.save_tasks(tasks)
     print(f"Task added successfully (ID: {task['id']})")
     return 0
@@ -30,7 +34,12 @@ def handle_add(args) -> int:
 
 def handle_update(args) -> int:
     tasks = storage.load_tasks()
-    if commands.update_task(tasks, args.id, description=args.description) is None:
+    try:
+        updated = commands.update_task(tasks, args.id, description=args.description)
+    except ValueError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+    if updated is None:
         return _not_found(args.id)
     storage.save_tasks(tasks)
     print(f"Task {args.id} updated successfully")
