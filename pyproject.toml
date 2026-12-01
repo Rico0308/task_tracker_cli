@@ -9,4 +9,4 @@ description = "Command-line task tracker that stores tasks in a JSON file."
 requires-python = ">=3.9"
 
 [project.scripts]
-task-cli = "main:main"
+task-cli = "task_tracker.cli:main"
